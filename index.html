@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Information Storage &amp; Retrieval — Six Case Files</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F1E9D8;
+    --paper-dark:#E5DAC2;
+    --ink:#1B2A41;
+    --kraft:#8B6F4E;
+    --rust:#B5502D;
+    --evidence:#2E6E62;
+    --text:#2B241A;
+    --card:#FBF7ED;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(circle at 20% 10%, rgba(139,111,78,0.08), transparent 40%),
+      radial-gradient(circle at 90% 80%, rgba(46,110,98,0.06), transparent 45%),
+      var(--paper);
+    background-attachment:fixed;
+    color:var(--text);
+    font-family:'Lora', serif;
+    min-height:100vh;
+    padding:28px 16px 60px;
+  }
+
+  .wrap{max-width:1000px;margin:0 auto;}
+
+  header{
+    text-align:center;
+    margin-bottom:34px;
+    position:relative;
+  }
+  .eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    letter-spacing:.25em;
+    text-transform:uppercase;
+    font-size:11.5px;
+    color:var(--rust);
+    margin-bottom:10px;
+  }
+  h1{
+    font-family:'Special Elite', monospace;
+    font-size:clamp(24px, 4.2vw, 42px);
+    color:var(--ink);
+    margin:0 0 10px;
+    letter-spacing:.5px;
+  }
+  header p.sub{
+    max-width:640px;
+    margin:0 auto;
+    color:#5b4f3d;
+    font-size:15.5px;
+    line-height:1.6;
+    font-style:italic;
+  }
+  .thread{
+    height:1px;
+    background:repeating-linear-gradient(90deg, var(--kraft) 0 6px, transparent 6px 11px);
+    margin:22px auto 0;
+    width:70%;
+    opacity:.7;
+  }
+
+  .tabs{
+    display:flex;
+    gap:6px;
+    flex-wrap:wrap;
+    justify-content:center;
+    margin:30px 0 0;
+    position:relative;
+    z-index:2;
+  }
+  .tab-btn{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    letter-spacing:.03em;
+    background:var(--paper-dark);
+    border:1px solid rgba(27,42,65,0.18);
+    border-bottom:none;
+    color:var(--ink);
+    padding:11px 14px 13px;
+    cursor:pointer;
+    border-radius:8px 8px 0 0;
+    opacity:.62;
+    transform:translateY(6px);
+    transition:all .25s ease;
+    max-width:150px;
+    text-align:left;
+    line-height:1.35;
+  }
+  .tab-btn .num{
+    display:block;
+    color:var(--rust);
+    font-weight:600;
+    font-size:11px;
+    margin-bottom:3px;
+  }
+  .tab-btn:hover{opacity:.85; transform:translateY(2px);}
+  .tab-btn.active{
+    background:var(--card);
+    opacity:1;
+    transform:translateY(0);
+    box-shadow:0 -3px 10px rgba(0,0,0,0.06);
+    border-color:rgba(27,42,65,0.22);
+  }
+
+  .panel-holder{
+    background:var(--card);
+    border:1px solid rgba(27,42,65,0.15);
+    border-radius:0 10px 10px 10px;
+    box-shadow:0 12px 30px rgba(43,36,26,0.12);
+    padding:0;
+    overflow:hidden;
+  }
+  .panel{
+    display:none;
+    padding:36px 34px 34px;
+    animation:fadeIn .45s ease;
+    position:relative;
+  }
+  .panel.active{display:block;}
+  @keyframes fadeIn{
+    from{opacity:0; transform:translateY(8px);}
+    to{opacity:1; transform:translateY(0);}
+  }
+
+  .case-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:16px;
+    border-bottom:2px solid var(--ink);
+    padding-bottom:14px;
+    margin-bottom:22px;
+    flex-wrap:wrap;
+  }
+  .case-title{
+    font-family:'Special Elite', monospace;
+    font-size:24px;
+    color:var(--ink);
+    margin:0 0 6px;
+  }
+  .case-sub{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11.5px;
+    color:var(--rust);
+    text-transform:uppercase;
+    letter-spacing:.1em;
+  }
+  .stamp{
+    font-family:'Special Elite', monospace;
+    color:var(--evidence);
+    border:2.5px solid var(--evidence);
+    border-radius:6px;
+    padding:6px 12px;
+    font-size:12px;
+    letter-spacing:.12em;
+    transform:rotate(-6deg);
+    opacity:.85;
+    white-space:nowrap;
+  }
+
+  .story{
+    font-size:16px;
+    line-height:1.85;
+    color:var(--text);
+    position:relative;
+  }
+  .story p{margin:0 0 14px;}
+  .story .lead::first-letter{
+    font-family:'Special Elite', monospace;
+    font-size:44px;
+    color:var(--kraft);
+    float:left;
+    line-height:1;
+    padding:4px 8px 0 0;
+  }
+
+  .divider{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin:26px 0 20px;
+    color:var(--kraft);
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:.15em;
+  }
+  .divider::before, .divider::after{
+    content:"";
+    flex:1;
+    height:1px;
+    background:rgba(139,111,78,0.4);
+  }
+
+  .lens{
+    background:var(--paper-dark);
+    border-left:4px solid var(--evidence);
+    border-radius:4px;
+    padding:20px 22px;
+    position:relative;
+  }
+  .lens h3{
+    margin:0 0 10px;
+    font-family:'Special Elite', monospace;
+    font-size:16px;
+    color:var(--evidence);
+  }
+  .lens p{
+    margin:0 0 10px;
+    font-size:14.5px;
+    line-height:1.75;
+    color:#33291c;
+  }
+  .lens p:last-child{margin-bottom:0;}
+  .lens b{color:var(--ink);}
+
+  .terms{
+    margin-top:16px;
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+  }
+  .term{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    background:var(--card);
+    border:1px solid rgba(27,42,65,0.25);
+    color:var(--ink);
+    padding:5px 10px;
+    border-radius:20px;
+  }
+
+  footer{
+    text-align:center;
+    margin-top:34px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    color:#8a7c62;
+    letter-spacing:.08em;
+  }
+
+  @media(max-width:640px){
+    .panel{padding:26px 18px;}
+    .tab-btn{max-width:44%;flex:1 1 44%;}
+    .case-head{flex-direction:column;}
+    .stamp{transform:rotate(-4deg);}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="eyebrow">Final-Year IT Engineering &middot; Elective Reader</div>
+    <h1>Information Storage &amp; Retrieval</h1>
+    <p class="sub">Six case files from libraries, search bars, and citation trails you already recognise — each one hides a core IR concept you're expected to know for your exam and your first job.</p>
+    <div class="thread"></div>
+  </header>
+
+  <nav class="tabs" id="tabs">
+    <button class="tab-btn active" data-target="p1"><span class="num">Exhibit 01</span>The Librarian's Shortcut</button>
+    <button class="tab-btn" data-target="p2"><span class="num">Exhibit 02</span>The Search Bar That Missed the Obvious</button>
+    <button class="tab-btn" data-target="p3"><span class="num">Exhibit 03</span>The Question of Which Word Mattered</button>
+    <button class="tab-btn" data-target="p4"><span class="num">Exhibit 04</span>The Professor's Exact Filter</button>
+    <button class="tab-btn" data-target="p5"><span class="num">Exhibit 05</span>The Grading Rubric Nobody Expected</button>
+    <button class="tab-btn" data-target="p6"><span class="num">Exhibit 06</span>The Page Everyone Pointed To</button>
+  </nav>
+
+  <div class="panel-holder">
+
+    <!-- 1: Inverted Index -->
+    <div class="panel active" id="p1">
+      <div class="case-head">
+        <div>
+          <div class="case-sub">Concept 01 — Indexing &amp; the Inverted Index</div>
+          <h2 class="case-title">The Librarian's Shortcut</h2>
+        </div>
+        <div class="stamp">RETRIEVED</div>
+      </div>
+      <div class="story">
+        <p class="lead">The central library's thesis digitisation project had scanned twenty years of student theses into searchable PDFs — nearly eight thousand documents. The first version of the search tool did the obvious thing: when someone searched a word, it opened every single PDF, scanned it top to bottom, and checked whether the word appeared. On eight thousand documents, a single search took over a minute. Nobody was going to wait a minute to search "neural networks."</p>
+        <p>A final-year intern pointed out that this was backwards. Instead of asking, for every search, "which documents contain this word?" by re-reading every document each time, why not do the reading once, in advance, and simply write down the answer? So the team built a giant lookup structure: for every distinct word that appeared anywhere in the collection, they recorded a list of exactly which thesis documents contained it — and, while they were at it, exactly where in each document.</p>
+        <p>Searching "neural networks" no longer meant reading eight thousand documents. It meant looking up two words in a table and reading off two short lists — a lookup that took milliseconds instead of a minute, no matter how many documents the library eventually scanned. The one-time cost of building this table upfront turned an unusably slow search into an instant one, forever.</p>
+      </div>
+
+      <div class="divider">Academic Lens</div>
+      <div class="lens">
+        <h3>Why this is an Inverted Index</h3>
+        <p>An <b>inverted index</b> is the core data structure behind virtually every practical information retrieval system. Rather than storing, for each document, the words it contains (a <b>forward index</b>, which is what the naive scan-every-document approach effectively rebuilds on every query), it stores the reverse mapping: for each term in the vocabulary, a <b>postings list</b> of every document that contains it — often along with term frequency and position information to support phrase queries.</p>
+        <p>Building this index is a one-time (or periodically refreshed) cost, but it converts what would otherwise be an <b>O(N)</b> scan across every document at query time into a near-constant-time <b>dictionary lookup</b> followed by a fast merge of postings lists. This is precisely why real search engines index content in advance rather than searching the live web on every query, and why indexing speed and index size are central engineering concerns in IR systems handling millions or billions of documents.</p>
+        <div class="terms">
+          <span class="term">Inverted Index</span>
+          <span class="term">Postings List</span>
+          <span class="term">Forward vs Inverted Index</span>
+          <span class="term">Term-Document Matrix</span>
+          <span class="term">Index Construction</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2: Text Preprocessing -->
+    <div class="panel" id="p2">
+      <div class="case-head">
+        <div>
+          <div class="case-sub">Concept 02 — Text Preprocessing</div>
+          <h2 class="case-title">The Search Bar That Missed the Obvious</h2>
+        </div>
+        <div class="stamp">RETRIEVED</div>
+      </div>
+      <div class="story">
+        <p class="lead">Even with a fast index built, the library's search tool kept embarrassing itself. A student searched "Running" with a capital R and got zero results, even though the exact word "running" appeared in dozens of theses — the index had stored it separately as a completely different string. A search for "network" missed a thesis that only ever used the word "networks," plural, as if the two words had nothing to do with each other.</p>
+        <p>Worse, when the team tried ranking results by "how often did the search words appear," the top results for almost every query became meaningless — dominated by documents that happened to use words like "the," "of," and "is" a lot, which is to say, every document, since those words appear constantly in ordinary English and carry almost no information about what a thesis is actually about.</p>
+        <p>The fix happened before a single word ever reached the index: every document's text was first broken into individual words, all converted to lowercase so "Running" and "running" became identical, common near-meaningless words were dropped from consideration entirely, and words were trimmed down to a shared root form so that "running," "runs," and "ran" all collapsed into one searchable entry instead of three unrelated ones. Search results improved overnight, without changing a single line of the ranking logic itself.</p>
+      </div>
+
+      <div class="divider">Academic Lens</div>
+      <div class="lens">
+        <h3>Why this is Text Preprocessing</h3>
+        <p>Before any indexing or ranking happens, raw text is passed through a preprocessing pipeline. <b>Tokenisation</b> splits text into individual units (typically words), handling punctuation, hyphens, and other edge cases. <b>Case normalisation</b> (lowercasing) ensures "Running" and "running" are treated as the same token. <b>Stopword removal</b> discards very common, low-information words — "the," "is," "of," "and" — that would otherwise dominate frequency-based statistics without helping distinguish one document from another.</p>
+        <p><b>Stemming</b> (commonly via the <b>Porter stemmer</b> algorithm) crudely chops words down to a shared root by removing suffixes, so "running," "runs," and "runner" reduce toward the same stem — fast but sometimes linguistically rough. A more refined alternative, <b>lemmatisation</b>, uses vocabulary and grammar rules to reduce a word to its proper dictionary base form (e.g. "better" &rarr; "good"), at higher computational cost. This entire pipeline runs identically on both the documents being indexed and the user's query, since a mismatch between how each side is processed would silently break retrieval.</p>
+        <div class="terms">
+          <span class="term">Tokenisation</span>
+          <span class="term">Stopword Removal</span>
+          <span class="term">Stemming (Porter Stemmer)</span>
+          <span class="term">Lemmatisation</span>
+          <span class="term">Text Normalisation</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3: Vector Space Model & TF-IDF -->
+    <div class="panel" id="p3">
+      <div class="case-head">
+        <div>
+          <div class="case-sub">Concept 03 — Vector Space Model &amp; TF-IDF</div>
+          <h2 class="case-title">The Question of Which Word Mattered</h2>
+        </div>
+        <div class="stamp">RETRIEVED</div>
+      </div>
+      <div class="story">
+        <p class="lead">With stopwords gone and stemming in place, the search tool's ranking still had a subtler problem. A search for "machine learning" returned, at the very top, a thesis that mentioned "learning" forty times — but it turned out to be an education-department thesis about classroom learning outcomes, using the word constantly in a sense that had nothing to do with machine learning at all. Meanwhile, a genuinely relevant CS thesis, which used the far rarer and more specific phrase "supervised learning" only a handful of times, sat buried on page three.</p>
+        <p>Simple word-counting was the problem: it treated "learning," a word common enough to appear in dozens of unrelated theses, as equally significant to a document as any other matching word. What the ranking needed was a way to notice that a word appearing rarely across the whole collection, but repeatedly within one specific document, was a much stronger signal of what that document was actually about than a word appearing everywhere.</p>
+        <p>So each document was represented not by a word count, but by a weighted score for every term — high when a term appeared often in that document <em>and</em> rarely across the collection as a whole, low otherwise. A search query became a tiny document of its own, scored the same way, and documents were ranked by how closely their weighted term profile matched the query's. The education thesis, full of a common word used commonly, dropped down the rankings. The CS thesis, sparse but specific, rose to the top.</p>
+      </div>
+
+      <div class="divider">Academic Lens</div>
+      <div class="lens">
+        <h3>Why this is the Vector Space Model with TF-IDF</h3>
+        <p>The <b>Vector Space Model</b> represents each document (and the query) as a vector in a high-dimensional space, where each dimension corresponds to one term in the vocabulary. The weight assigned to each term is typically <b>TF-IDF</b>: <b>Term Frequency (TF)</b>, how often a term appears in a given document, multiplied by <b>Inverse Document Frequency (IDF)</b>, a factor that grows larger the rarer a term is across the entire document collection — mathematically, roughly the log of (total documents &divide; documents containing the term).</p>
+        <p>A term that's frequent in one document but rare overall — exactly "supervised learning" in the story — earns a high TF-IDF weight; a term frequent everywhere, like "learning" used generically, earns a low one despite raw frequency. Documents are then ranked against a query using <b>cosine similarity</b> — the cosine of the angle between the query vector and each document vector — which naturally accounts for document length and captures how closely a document's overall term profile matches the query's, forming the backbone of classical ranked retrieval before modern neural ranking methods.</p>
+        <div class="terms">
+          <span class="term">Vector Space Model</span>
+          <span class="term">TF-IDF Weighting</span>
+          <span class="term">Term Frequency / Inverse Document Frequency</span>
+          <span class="term">Cosine Similarity</span>
+          <span class="term">Ranked Retrieval</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4: Boolean Retrieval Model -->
+    <div class="panel" id="p4">
+      <div class="case-head">
+        <div>
+          <div class="case-sub">Concept 04 — The Boolean Retrieval Model</div>
+          <h2 class="case-title">The Professor's Exact Filter</h2>
+        </div>
+        <div class="stamp">RETRIEVED</div>
+      </div>
+      <div class="story">
+        <p class="lead">A professor setting the end-semester paper needed something the ranked search tool, for all its improvements, wasn't actually built for. She didn't want the "most relevant" questions from the ten-year question bank, loosely scored and ranked. She wanted an exact, unambiguous filter: every question that mentioned "network security," plus every question that mentioned "cryptography," but absolutely none that also touched "wireless," because that unit hadn't been taught this semester.</p>
+        <p>A ranked, weighted score was the wrong tool for this — she didn't want "close matches" ranked by relevance, she wanted a precise yes-or-no answer for every single question in the bank, with zero tolerance for anything touching the excluded topic. So the tool was given a different mode entirely: combine the "network security" matches with the "cryptography" matches, then strip out anything from that combined set that also matched "wireless," and return exactly that set — unranked, unscored, just a clean, exact list she could scroll through in order.</p>
+        <p>It took her ninety seconds to build a query that, described in words, would have taken a teaching assistant an entire afternoon of manually reading through nine hundred old questions.</p>
+      </div>
+
+      <div class="divider">Academic Lens</div>
+      <div class="lens">
+        <h3>Why this is the Boolean Retrieval Model</h3>
+        <p>The <b>Boolean retrieval model</b> treats a query as a logical expression built from terms combined with the operators <b>AND</b>, <b>OR</b>, and <b>NOT</b>, and returns the exact set of documents that satisfy that expression — every retrieved document is judged a binary "matches" or "doesn't match," with no notion of partial relevance or ranking. Implemented over an inverted index (Exhibit 01), this is efficient: <b>AND</b> becomes an intersection of postings lists, <b>OR</b> a union, and <b>NOT</b ​> a set difference.</p>
+        <p>Its strength is precision and predictability for users who know exactly what they want to exclude or require, which is why Boolean-style filters persist in legal research, patent search, and library systems even today. Its weakness, relative to the Vector Space Model in Exhibit 03, is the lack of ranking: every matching document is treated as equally relevant, with no way to say one match is a better fit than another, and query results can swing from "far too many results" to "zero results" based on a single operator.</p>
+        <div class="terms">
+          <span class="term">Boolean Operators (AND/OR/NOT)</span>
+          <span class="term">Exact-Match Retrieval</span>
+          <span class="term">Set Intersection/Union</span>
+          <span class="term">No Ranking / Binary Relevance</span>
+          <span class="term">Boolean vs Vector Space Model</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5: Precision, Recall & Evaluation -->
+    <div class="panel" id="p5">
+      <div class="case-head">
+        <div>
+          <div class="case-sub">Concept 05 — Precision, Recall &amp; Evaluation Metrics</div>
+          <h2 class="case-title">The Grading Rubric Nobody Expected</h2>
+        </div>
+        <div class="stamp">RETRIEVED</div>
+      </div>
+      <div class="story">
+        <p class="lead">When the team demoed the thesis search tool for their final IR project evaluation, the examiner asked a question none of them had prepared for: "how do you actually know your search results are good?" Not "does it run fast" — they had that answer — but "when someone searches a topic, how much of what you return is actually relevant, and how much of what's genuinely out there did you actually find?"</p>
+        <p>They ran a test: for one carefully chosen query, a faculty member first manually identified every single thesis in the collection that was genuinely relevant to that topic — the honest, ground-truth answer, twenty-three documents in total. Then the team ran their own tool and counted. Their tool returned thirty documents. Of those thirty, eighteen were genuinely relevant, but twelve weren't — decent, but far from perfect. And of the twenty-three theses the faculty member had identified as truly relevant, their tool had only managed to surface eighteen of them, missing five entirely.</p>
+        <p>The examiner made them compute two separate numbers from those results, not one, because a tool that returns nothing but the single most obvious result and a tool that returns every document in the library both "look" fine on the wrong single metric — one trivially avoids ever being wrong, the other trivially never misses anything, and neither is actually useful.</p>
+      </div>
+
+      <div class="divider">Academic Lens</div>
+      <div class="lens">
+        <h3>Why this is Precision &amp; Recall</h3>
+        <p><b>Precision</b> measures how many of the retrieved documents are actually relevant: <b>relevant retrieved &divide; total retrieved</b> — in the story, 18/30 &asymp; 0.60. <b>Recall</b> measures how many of the truly relevant documents were actually found: <b>relevant retrieved &divide; total relevant</b> — 18/23 &asymp; 0.78. The two pull against each other: returning more results tends to raise recall (catching more true positives) at the cost of precision (letting in more false positives), and vice versa, which is why IR systems are almost never evaluated on just one.</p>
+        <p>The <b>F-measure</b> (commonly the <b>F1-score</b>, the harmonic mean of precision and recall) combines both into a single comparable number when a balance between the two is needed. For ranked retrieval systems specifically, additional metrics like <b>Precision@k</b> (precision among just the top k results) and <b>Mean Average Precision (MAP)</b> better capture ranking quality, since a good IR system should place relevant documents near the top, not merely include them somewhere in a long result list.</p>
+        <div class="terms">
+          <span class="term">Precision</span>
+          <span class="term">Recall</span>
+          <span class="term">F1-Score / F-Measure</span>
+          <span class="term">Precision@k</span>
+          <span class="term">Mean Average Precision</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 6: PageRank / Link Analysis -->
+    <div class="panel" id="p6">
+      <div class="case-head">
+        <div>
+          <div class="case-sub">Concept 06 — Web Crawling &amp; Link Analysis</div>
+          <h2 class="case-title">The Page Everyone Pointed To</h2>
+        </div>
+        <div class="stamp">RETRIEVED</div>
+      </div>
+      <div class="story">
+        <p class="lead">A group project extended the thesis search tool one step further: index not just the college's own theses, but a curated set of external research pages the department linked to from its resources page. A <b>crawler</b> was set loose — starting from a handful of seed pages, downloading each one, extracting every link it contained, and following those links to new pages, over and over, building up a collection nobody had to manually gather by hand.</p>
+        <p>Ranking these web pages by keyword match alone produced an obvious flaw: content farms and thin, spammy pages could stuff a page with the exact right keywords and rank near the top, even though any human would immediately recognise them as low quality compared to a well-established, authoritative research page that happened to phrase things slightly differently.</p>
+        <p>The insight that fixed it had nothing to do with the words on any page at all — it came from the links between pages. A page that many other reputable pages chose to link to was, in some sense, being vouched for by all of them — much like a research paper cited by hundreds of other papers is generally more foundational than one nobody references. And a link from an already-authoritative page counted for more than a link from an obscure, rarely-visited one. Layering this "who points to whom, and how much does that pointer's own reputation matter" signal on top of keyword relevance pushed the genuinely authoritative sources back to the top, right where they belonged.</p>
+      </div>
+
+      <div class="divider">Academic Lens</div>
+      <div class="lens">
+        <h3>Why this is Web Crawling and PageRank</h3>
+        <p>A <b>web crawler</b> (or spider) systematically discovers and downloads pages by starting from seed URLs and recursively following hyperlinks, subject to policies around crawl depth, revisit frequency, and respecting a site's <b>robots.txt</b> rules. The link-based ranking signal described is <b>PageRank</b>, the algorithm originally underlying Google's early search ranking: each page's importance score is computed based on the number and quality of pages linking to it, modelled as the probability that a "random surfer" clicking links indefinitely would land on that page.</p>
+        <p>Crucially, PageRank is computed independently of query keywords — it's a global, content-agnostic measure of a page's authority within the link graph, propagated recursively (a link from a high-PageRank page transfers more authority than a link from a low-PageRank page). In practice, modern search ranking combines this link-based authority signal with the content-based relevance signals from Exhibits 03–05 (TF-IDF/cosine similarity, precision-oriented tuning) to produce the final ranked results users see.</p>
+        <div class="terms">
+          <span class="term">Web Crawler / Spider</span>
+          <span class="term">Hyperlink Graph</span>
+          <span class="term">PageRank Algorithm</span>
+          <span class="term">Random Surfer Model</span>
+          <span class="term">Link-Based vs Content-Based Ranking</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <footer>Exhibits 01–06 &middot; Information Storage &amp; Retrieval Reader &middot; Compiled for Final-Year Study</footer>
+</div>
+
+<script>
+  const buttons = document.querySelectorAll('.tab-btn');
+  const panels = document.querySelectorAll('.panel');
+  buttons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      buttons.forEach(b => b.classList.remove('active'));
+      panels.forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(btn.dataset.target).classList.add('active');
+    });
+  });
+</script>
+</body>
+</html>
